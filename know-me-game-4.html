@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unanijua Kiasi Gani?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#1a1420;
+    --panel:#241c2c;
+    --panel2:#2e2438;
+    --text:#f2ece7;
+    --muted:#a396a8;
+    --gold:#d9a85c;
+    --rose:#c2607a;
+    --sage:#7ea88a;
+    --line:#3a2f44;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;}
+  .wrap{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:24px 20px 40px;}
+  h1,h2{font-family:'Fraunces',serif;font-weight:600;margin:0;}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+
+  /* HOME */
+  #home h1{font-size:30px;line-height:1.15;margin-bottom:10px;}
+  #home p.sub{color:var(--muted);font-size:15px;margin:0 0 28px;}
+  .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .cat-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:4px;
+    padding:20px 14px;text-align:center;cursor:pointer;transition:.2s;
+  }
+  .cat-card:active{transform:scale(.97);}
+  .cat-card .icon{font-size:26px;display:block;margin-bottom:8px;}
+  .cat-card b{font-family:'Fraunces',serif;font-size:16px;font-weight:600;display:block;}
+  .cat-card span{font-size:12px;color:var(--muted);}
+  .cat-card.rafiki{border-color:#3a4a3f;}
+  .cat-card.mpenzi{border-color:#4a2f3a;}
+  .cat-card.ex{border-color:#4a3a2f;}
+  .cat-card.mzazi{border-color:#2f3a4a;}
+
+  /* FORM */
+  .q{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px;margin-bottom:12px;}
+  .q label{display:block;font-size:14px;color:var(--muted);margin-bottom:10px;}
+  .opts{display:flex;flex-direction:column;gap:8px;}
+  .opt{
+    padding:11px 14px;border:1px solid var(--line);border-radius:3px;
+    font-size:14px;cursor:pointer;background:var(--panel2);
+  }
+  .opt.sel{border-color:var(--gold);background:rgba(217,168,92,.14);color:var(--gold);}
+  .btn{
+    display:block;width:100%;padding:14px;border:none;border-radius:3px;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:14px;letter-spacing:.03em;
+    text-transform:uppercase;cursor:pointer;margin-top:8px;
+  }
+  .btn-primary{background:var(--gold);color:#241c2c;}
+  .btn-primary:disabled{opacity:.35;}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text);}
+  .backlink{color:var(--muted);font-size:13px;margin-bottom:18px;cursor:pointer;display:inline-block;}
+
+  /* SHARE */
+  #share .msg-preview{
+    background:var(--panel);border:1px solid var(--gold);border-radius:4px;
+    padding:16px;font-size:14px;line-height:1.5;margin:18px 0;color:var(--text);
+  }
+  .linkbox{
+    display:flex;gap:8px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:3px;padding:10px 12px;margin-bottom:14px;
+  }
+  .linkbox input{flex:1;background:none;border:none;color:var(--muted);font-size:12px;outline:none;}
+  .linkbox button{background:var(--gold);border:none;color:#241c2c;padding:6px 12px;border-radius:2px;font-size:12px;font-weight:600;cursor:pointer;}
+
+  /* GUESS INTRO */
+  #guessIntro{text-align:center;padding-top:60px;}
+  #guessIntro .icon{font-size:42px;margin-bottom:14px;display:block;}
+  #guessIntro h2{font-size:24px;margin-bottom:10px;}
+  #guessIntro p{color:var(--muted);font-size:15px;margin-bottom:28px;}
+
+  /* RESULTS */
+  .score-hero{text-align:center;padding:24px 0 8px;}
+  .score-hero .big{font-family:'Fraunces',serif;font-size:56px;color:var(--gold);}
+  .score-hero .label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.1em;}
+  .result-row{
+    background:var(--panel);border:1px solid var(--line);border-radius:4px;
+    padding:14px 16px;margin-bottom:10px;
+  }
+  .result-row .qtext{font-size:13px;color:var(--muted);margin-bottom:8px;}
+  .result-row .compare{display:flex;justify-content:space-between;font-size:14px;}
+  .result-row.correct{border-color:var(--sage);}
+  .result-row.wrong{border-color:var(--rose);}
+  .tag{font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:2px;}
+  .tag.correct{background:rgba(126,168,138,.2);color:var(--sage);}
+  .tag.wrong{background:rgba(194,96,122,.2);color:var(--rose);}
+
+  .hidden{display:none !important;}
+  footer{margin-top:auto;padding-top:30px;text-align:center;color:var(--muted);font-size:11px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HOME: pick relationship ============ -->
+  <section id="home">
+    <div class="eyebrow">Unanijua Kiasi Gani?</div>
+    <h1>Chagua unataka kumjaribu nani</h1>
+    <p class="sub">Jaza maswali mafupi, pata link, tuma — waone kama wanakujua kweli.</p>
+    <div class="cat-grid">
+      <div class="cat-card rafiki" data-cat="rafiki"><span class="icon">🤝</span><b>Rafiki</b><span>wa karibu</span></div>
+      <div class="cat-card mpenzi" data-cat="mpenzi"><span class="icon">💛</span><b>Crush</b><span>au mpenzi</span></div>
+      <div class="cat-card ex" data-cat="ex"><span class="icon">🥀</span><b>Ex</b><span>bado anajali?</span></div>
+      <div class="cat-card mzazi" data-cat="mzazi"><span class="icon">🏡</span><b>Mzazi</b><span>au ndugu</span></div>
+    </div>
+  </section>
+
+  <!-- ============ FORM: creator fills answers ============ -->
+  <section id="form" class="hidden">
+    <span class="backlink" id="formBack">← Rudi</span>
+    <div class="eyebrow" id="formEyebrow"></div>
+    <h1 id="formTitle" style="font-size:22px;margin-bottom:18px;"></h1>
+    <div id="formQuestions"></div>
+    <button class="btn btn-primary" id="formSubmit" disabled>Pata Link ya Kushare</button>
+  </section>
+
+  <!-- ============ SHARE: link + caption ============ -->
+  <section id="share" class="hidden">
+    <div class="eyebrow">Tayari!</div>
+    <h1 style="font-size:22px;">Link yako iko tayari</h1>
+    <div class="msg-preview" id="sharePreview"></div>
+    <div class="linkbox">
+      <input id="shareLink" readonly>
+      <button id="copyBtn">Copy Link</button>
+    </div>
+    <button class="btn btn-ghost" id="shortenBtn" style="margin-bottom:14px;">Fupisha Link</button>
+    <button class="btn btn-ghost" id="shareBack">Tengeneza Nyingine</button>
+  </section>
+
+  <!-- ============ GUESS INTRO ============ -->
+  <section id="guessIntro" class="hidden">
+    <span class="icon" id="giIcon">🤝</span>
+    <h2 id="giTitle">Je, unamjua kweli?</h2>
+    <p id="giSub">Jibu maswali haya — tuone unamjua kiasi gani.</p>
+    <div class="q" style="text-align:left;margin-bottom:18px;">
+      <label>Jina lako (litaonekana kwenye matokeo tu, halihifadhiwi)</label>
+      <input id="giName" type="text" placeholder="Andika jina lako"
+        style="width:100%;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);
+        border-radius:3px;color:var(--text);font-size:15px;outline:none;">
+    </div>
+    <button class="btn btn-primary" id="giStart" disabled>Anza</button>
+  </section>
+
+  <!-- ============ GUESS FORM ============ -->
+  <section id="guessForm" class="hidden">
+    <div class="eyebrow" id="gfEyebrow"></div>
+    <h1 style="font-size:22px;margin-bottom:18px;">Bofya majibu unayodhani</h1>
+    <div id="guessQuestions"></div>
+    <button class="btn btn-primary" id="guessSubmit" disabled>Ona Matokeo</button>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="hidden">
+    <div class="score-hero">
+      <div class="eyebrow" id="resultName" style="margin-bottom:4px;"></div>
+      <div class="big" id="scoreBig">0%</div>
+      <div class="label">Amemjua Kiasi Hiki</div>
+    </div>
+    <div id="resultsList"></div>
+    <p style="text-align:center;color:var(--muted);font-size:12px;margin:4px 0 18px;">
+      📸 Piga screenshot ya matokeo haya umtumie aliyekutumia link.
+    </p>
+    <button class="btn btn-primary" id="makeOwnBtn">Tengeneza Yangu Sasa</button>
+  </section>
+
+  <footer>Imetengenezwa na David Panga</footer>
+</div>
+
+<script>
+/* ============================================================
+   DATA: question sets per relationship category
+   Each question: { id, text, options[] }  — creator picks the
+   correct option, guesser tries to match it.
+   ============================================================ */
+const CATEGORIES = {
+  rafiki: {
+    label: "Rafiki",
+    icon: "🤝",
+    shareLine: "Je, unanijua kweli kama rafiki? Jaribu 👇",
+    introTitle: "Unamjua kama rafiki?",
+    questions: [
+      {id:"food", text:"Chakula anachopenda zaidi", options:["Wali na nyama","Ndizi na nyama","Ugali samaki","Chipsi mayai"]},
+      {id:"weekend", text:"Anapenda kufanya nini weekend", options:["Kulala tu","Kutoka na marafiki","Kusoma/kujifunza","Kucheza mchezo/simu"]},
+      {id:"music", text:"Aina ya muziki anaosikiliza zaidi", options:["Bongo Flava","Gospel","Amapiano/Afrobeat","Phonk/Hip-Hop"]},
+      {id:"fear", text:"Kitu anachokiogopa zaidi", options:["Kushindwa masomo","Kupoteza wapendwa","Umaskini","Kuachwa na wapendwa"]},
+    ]
+  },
+  mpenzi: {
+    label: "Crush / Mpenzi",
+    icon: "💛",
+    shareLine: "Nataka kuona kama unanijua vya kutosha 👀",
+    introTitle: "Je, unanijua vizuri kiasi gani?",
+    questions: [
+      {id:"loveLang", text:"Anapendelea kuonyeshwa upendo vipi", options:["Maneno matamu","Zawadi","Muda pamoja","Vitendo/msaada"]},
+      {id:"dream", text:"Ndoto yake kubwa maishani", options:["Kuwa na biashara yake","Kusafiri dunia","Familia yenye furaha","Kufanikiwa kazini"]},
+      {id:"jealous", text:"Kitu kinachomfanya awe na wivu", options:["Ukimtazama mwingine","Ukicheza sana simu","Ukimtaja wa zamani","Ukimpuuza"]},
+      {id:"date", text:"Aina ya date anayoipenda zaidi", options:["Chakula kizuri restaurant","Kutembea tu mkiongea","Movie night","Adventure/nje ya mji"]},
+    ]
+  },
+  ex: {
+    label: "Ex",
+    icon: "🥀",
+    shareLine: "Bado unanijua? Au tayari umenisahau 😏",
+    introTitle: "Bado unamjua vizuri?",
+    questions: [
+      {id:"breakup", text:"Sababu kubwa ya kuachana kwenu", options:["Kutoelewana","Umbali","Uaminifu","Mipango tofauti ya maisha"]},
+      {id:"firstDate", text:"Mlikutana wapi mara ya kwanza", options:["Shuleni/chuoni","Kupitia rafiki","Mtandaoni","Kazini/eneo la kazi"]},
+      {id:"missMost", text:"Kitu anachokikumbuka zaidi kuhusu uhusiano wenu", options:["Mazungumzo","Safari mliyofanya","Vicheko vyenu","Msaada alioupata kwako"]},
+      {id:"moveon", text:"Kwa sasa amesonga mbele kiasi gani", options:["Kabisa","Kidogo tu","Bado anafikiria","Hajajua mwenyewe"]},
+    ]
+  },
+  mzazi: {
+    label: "Mzazi / Ndugu",
+    icon: "🏡",
+    shareLine: "Je, unanijua vizuri kama mzazi/ndugu yangu?",
+    introTitle: "Unamjua kiasi gani?",
+    questions: [
+      {id:"job", text:"Kazi/ndoto ya kazi aliyowahi kutaka utimize", options:["Daktari","Mwalimu/mwanataaluma","Mfanyabiashara","Uhandisi/IT"]},
+      {id:"proud", text:"Jambo analolijivunia zaidi kwako", options:["Nidhamu yako","Matokeo ya masomo","Jinsi unavyowajali wengine","Uvumilivu wako"]},
+      {id:"worry", text:"Kitu anachokihofia zaidi kuhusu wewe", options:["Marafiki wabaya","Kuacha masomo","Maamuzi ya haraka","Kutokuwa makini na pesa"]},
+      {id:"memory", text:"Kumbukumbu anayoipenda zaidi ya utotoni mwako", options:["Ulipofaulu jambo fulani","Safari fulani","Sherehe ya familia","Ulipomsaidia bila kuombwa"]},
+    ]
+  }
+};
+
+let state = { screen:"home", cat:null, answers:{}, guesses:{} };
+
+/* ---------- routing ---------- */
+function parseHash(){
+  const h = location.hash;
+  if(h.startsWith("#play=")){
+    try{
+      const decoded = JSON.parse(decodeURIComponent(atob(h.slice(6))));
+      return { mode:"guess", data: decoded };
+    }catch(e){ return { mode:"home" }; }
+  }
+  return { mode:"home" };
+}
+
+function show(id){
+  document.querySelectorAll('.wrap > section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+/* ---------- HOME → pick category ---------- */
+document.querySelectorAll('.cat-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    state.cat = card.dataset.cat;
+    state.answers = {};
+    renderForm();
+    show('form');
+  });
+});
+
+/* ---------- FORM (creator fills real answers) ---------- */
+function renderForm(){
+  const cat = CATEGORIES[state.cat];
+  document.getElementById('formEyebrow').textContent = cat.label;
+  document.getElementById('formTitle').textContent = "Jaza majibu yako ya kweli";
+  const wrap = document.getElementById('formQuestions');
+  wrap.innerHTML = "";
+  cat.questions.forEach(q=>{
+    const div = document.createElement('div');
+    div.className = "q";
+    div.innerHTML = `<label>${q.text}</label><div class="opts" data-qid="${q.id}"></div>`;
+    const optsDiv = div.querySelector('.opts');
+    q.options.forEach(opt=>{
+      const o = document.createElement('div');
+      o.className = "opt";
+      o.textContent = opt;
+      o.addEventListener('click', ()=>{
+        optsDiv.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+        o.classList.add('sel');
+        state.answers[q.id] = opt;
+        checkFormComplete();
+      });
+      optsDiv.appendChild(o);
+    });
+    wrap.appendChild(div);
+  });
+}
+function checkFormComplete(){
+  const cat = CATEGORIES[state.cat];
+  const done = cat.questions.every(q => state.answers[q.id]);
+  document.getElementById('formSubmit').disabled = !done;
+}
+document.getElementById('formBack').addEventListener('click', ()=>show('home'));
+document.getElementById('formSubmit').addEventListener('click', ()=>{
+  const payload = { cat: state.cat, answers: state.answers };
+  const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+  const url = `${location.origin}${location.pathname}#play=${encoded}`;
+  document.getElementById('shareLink').value = url;
+  document.getElementById('sharePreview').textContent = CATEGORIES[state.cat].shareLine;
+  show('share');
+});
+
+/* ---------- SHARE ---------- */
+document.getElementById('copyBtn').addEventListener('click', ()=>{
+  const input = document.getElementById('shareLink');
+  input.select();
+  navigator.clipboard?.writeText(input.value);
+  const btn = document.getElementById('copyBtn');
+  btn.textContent = "Copied!";
+  setTimeout(()=>btn.textContent="Copy Link", 1500);
+});
+document.getElementById('shareBack').addEventListener('click', ()=>show('home'));
+
+document.getElementById('shortenBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('shortenBtn');
+  const input = document.getElementById('shareLink');
+  const longUrl = input.value;
+  btn.textContent = "Inafupisha...";
+  btn.disabled = true;
+  try{
+    const res = await fetch(`https://is.gd/create.php?format=simple&url=${encodeURIComponent(longUrl)}`);
+    const short = await res.text();
+    if(short.startsWith('http')){
+      input.value = short;
+      btn.textContent = "Imefupishwa ✓";
+    } else {
+      throw new Error('bad response');
+    }
+  }catch(e){
+    btn.textContent = "Imeshindikana — tumia link ndefu";
+    setTimeout(()=>{ btn.textContent = "Fupisha Link"; btn.disabled = false; }, 2500);
+  }
+});
+
+/* ---------- GUESS INTRO ---------- */
+function loadGuess(payload){
+  state.playData = payload;
+  const cat = CATEGORIES[payload.cat];
+  document.getElementById('giIcon').textContent = cat.icon;
+  document.getElementById('giTitle').textContent = cat.introTitle;
+  show('guessIntro');
+}
+document.getElementById('giName').addEventListener('input', (e)=>{
+  document.getElementById('giStart').disabled = e.target.value.trim().length === 0;
+});
+document.getElementById('giStart').addEventListener('click', ()=>{
+  state.guesserName = document.getElementById('giName').value.trim();
+  renderGuessForm();
+});
+
+function renderGuessForm(){
+  const cat = CATEGORIES[state.playData.cat];
+  document.getElementById('gfEyebrow').textContent = cat.label;
+  const wrap = document.getElementById('guessQuestions');
+  wrap.innerHTML = "";
+  state.guesses = {};
+  cat.questions.forEach(q=>{
+    const div = document.createElement('div');
+    div.className = "q";
+    div.innerHTML = `<label>${q.text}</label><div class="opts" data-qid="${q.id}"></div>`;
+    const optsDiv = div.querySelector('.opts');
+    q.options.forEach(opt=>{
+      const o = document.createElement('div');
+      o.className = "opt";
+      o.textContent = opt;
+      o.addEventListener('click', ()=>{
+        optsDiv.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+        o.classList.add('sel');
+        state.guesses[q.id] = opt;
+        const done = cat.questions.every(qq => state.guesses[qq.id]);
+        document.getElementById('guessSubmit').disabled = !done;
+      });
+      optsDiv.appendChild(o);
+    });
+    wrap.appendChild(div);
+  });
+  show('guessForm');
+}
+
+document.getElementById('guessSubmit').addEventListener('click', ()=>{
+  const cat = CATEGORIES[state.playData.cat];
+  const real = state.playData.answers;
+  let correct = 0;
+  const list = document.getElementById('resultsList');
+  list.innerHTML = "";
+  cat.questions.forEach(q=>{
+    const isRight = state.guesses[q.id] === real[q.id];
+    if(isRight) correct++;
+    const row = document.createElement('div');
+    row.className = "result-row " + (isRight ? "correct" : "wrong");
+    row.innerHTML = `
+      <div class="qtext">${q.text}</div>
+      <div class="compare">
+        <span>Ulisema: ${state.guesses[q.id]}</span>
+        <span class="tag ${isRight ? 'correct' : 'wrong'}">${isRight ? 'Sahihi' : 'Sio'}</span>
+      </div>
+      ${!isRight ? `<div class="compare" style="margin-top:4px;color:var(--gold);"><span>Ukweli: ${real[q.id]}</span></div>` : ""}
+    `;
+    list.appendChild(row);
+  });
+  const pct = Math.round((correct / cat.questions.length) * 100);
+  document.getElementById('scoreBig').textContent = pct + "%";
+  document.getElementById('resultName').textContent = state.guesserName || "Mchezaji";
+  show('results');
+});
+
+document.getElementById('makeOwnBtn').addEventListener('click', ()=>{
+  location.hash = "";
+  show('home');
+});
+
+/* ---------- boot ---------- */
+(function init(){
+  const r = parseHash();
+  if(r.mode === "guess"){
+    loadGuess(r.data);
+  } else {
+    show('home');
+  }
+})();
+</script>
+</body>
+</html>
